@@ -1,0 +1,15 @@
+Type the below in the google studio playground to create a PRD
+
+I want to build an app and you need to create a PRD for it.
+
+Information
+
+The app should generate images and the style should match the screen attached. 
+
+We need to send a binary file example jpeg, webp, png, etc to a webhook that triggers n8n
+
+Two images will always be sent. We call these images image1 and image2. These two images will then be processed into a single image. Example image of a person and cloth is sent and image of a person wearing the cloth will be generated. upon sending two images to n8n , n8n will generate one image and send back in a binary file and the output should be displayed in our app. 
+
+So we need two fields to upload images and one field that receives the generated image as output.
+
+We must send the data as a POST request to this webhook http://localhost:5678/webhook/7d95519c-f46f-44af-aa3d-c8f95e215a8a

@@ -1,0 +1,111 @@
+Here is a concise, coding-agent-ready specification in Markdown:
+
+```markdown
+# App Spec: AI Virtual Try-On Studio (Zalora-Inspired UI)
+
+## 1. Objective
+Build a single-page web application where a user uploads two images (`image1` and `image2`), submits them via `POST` (`multipart/form-data`) to a local n8n webhook, and displays the single binary image returned by n8n.
+
+---
+
+## 2. Tech Stack (Recommended)
+- **Framework:** React + Vite (TypeScript) + Tailwind CSS (or vanilla HTML/CSS/JS if single-file is preferred).
+- **Fonts:** Load Google Fonts: `Playfair Display` (bold serif for editorial headlines) and `Inter` or `Plus Jakarta Sans` (clean geometric sans-serif for UI/nav/buttons).
+
+---
+
+## 3. Visual Design System
+Match a minimalist, high-contrast fashion e-commerce aesthetic:
+- **Colors:**
+  - Page/Card Background: `#FFFFFF`
+  - Empty Dropzone Background: `#FAFAFA`
+  - Primary Ink / Buttons / Active Borders: `#000000`
+  - Muted Text: `#666666`
+  - Borders / Hairline Dividers: `#E5E5E5` / `#CCCCCC`
+  - Accent Banner: `#00AEEF` (bright cyan-blue) with `#FFFFFF` text
+  - Accent Badge: `#F5C518` (warm gold)
+- **Typography:**
+  - Brand wordmark: uppercase sans-serif, light/regular weight, wide tracking (`tracking-[0.28em]`).
+  - Hero headline: bold serif (`Playfair Display`, `font-bold`).
+  - Nav tabs, card labels, buttons: bold uppercase sans-serif (`text-xs tracking-wider font-semibold`).
+- **Styling Details:**
+  - Thin-stroke (`1.5px`) minimalist icons.
+  - Pill-shaped (`rounded-full`) search/status element with `1px solid #CCCCCC` border and a circular `#000000` icon button on the right.
+  - Crisp `3:4` aspect ratio fashion cards (`border border-[#E5E5E5] rounded-sm`).
+
+---
+
+## 4. Layout & UI Components
+Center main content in a `max-w-[1240px] mx-auto px-6` container.
+
+### 4.1 Header Shell
+1. **Top Utility Strip:** Thin `#FFFFFF` bar (`text-xs`) with left status text (`AI Virtual Try-On • JPG, PNG, WEBP`) and right badge (`#F5C518` dot + `n8n Workflow Connected`).
+2. **Main Header Row:**
+   - Left: Wide-tracked uppercase wordmark (e.g., `STUDIO` or `ATELIER`).
+   - Center: Pill-shaped status/info bar (`border border-[#CCCCCC] rounded-full`) showing workflow status (e.g., `"Upload a person and garment to generate"`), with a circular `#000000` icon button on the right end.
+   - Right: Thin-stroke outline icon buttons (e.g., `Reset All`).
+3. **Sub-Nav Bar:** Uppercase links/tabs (`TRY-ON STUDIO`, `GUIDELINES`) above a `1px solid #EAEAEA` full-width divider.
+
+### 4.2 Compact Hero Strip
+- Centered `#00AEEF` banner (`px-8 py-6`) with white wide-tracked uppercase sub-label and bold white serif headline (`"Create Next-Level Looks"`).
+
+### 4.3 3-Column Studio Workspace (`grid-cols-1 md:grid-cols-3 gap-6`)
+1. **Card 1 — `image1` (Person / Subject):**
+   - Header label: `IMAGE 1 — PERSON`
+   - `3:4` drag-and-drop & click-to-upload zone (`accept="image/jpeg,image/png,image/webp,image/*"`).
+   - Displays full-bleed thumbnail preview (`object-cover`) once selected, with a top-right circular `#000000` `×` button to clear/replace.
+2. **Card 2 — `image2` (Clothing / Garment):**
+   - Header label: `IMAGE 2 — CLOTHING`
+   - Identical `3:4` upload behavior, preview, and clear button.
+3. **Card 3 — Generated Output:**
+   - Header label: `GENERATED RESULT`
+   - `3:4` display frame handling 4 states:
+     - **Empty:** Subtle placeholder text (`"Your generated look will appear here"`).
+     - **Loading:** Centered spinner/progress indicator + `"Generating image..."`.
+     - **Success:** Renders returned binary image (`object-contain` or `object-cover`) + a solid `#000000` **Download Image** button below.
+     - **Error:** High-contrast error message with retry option.
+
+### 4.4 Primary Action Bar
+- Centered solid `#000000` **GENERATE LOOK** button (`text-white uppercase font-semibold tracking-wider px-10 py-3.5 rounded-full`).
+- **Disabled** (`bg-[#D4D4D4] text-[#888888] cursor-not-allowed`) when either `image1` or `image2` is missing, or while a request is in flight.
+
+---
+
+## 5. API Integration Specification
+- **Endpoint:** `POST http://localhost:5678/webhook/7d95519c-f46f-44af-aa3d-c8f95e215a8a`
+- **Request Payload:**
+  ```ts
+  const formData = new FormData();
+  formData.append('image1', image1File); // File object
+  formData.append('image2', image2File); // File object
+
+  // Do NOT set Content-Type manually; let fetch set the multipart boundary
+  const response = await fetch(
+    'http://localhost:5678/webhook/7d95519c-f46f-44af-aa3d-c8f95e215a8a',
+    {
+      method: 'POST',
+      body: formData,
+    }
+  );
+  ```
+- **Response Handling:**
+  - Verify `response.ok`; if not, throw a descriptive error.
+  - Read body as `const blob = await response.blob()`.
+  - Validate `blob.type.startsWith('image/')`.
+  - Generate object URL via `URL.createObjectURL(blob)` and set as output image `src`.
+  - Revoke previous object URLs (`URL.revokeObjectURL`) when replaced or on unmount.
+- **Edge Cases:**
+  - Validate selected files are images before storing in state.
+  - Do not enforce a short fetch timeout (image generation can take 15–60s+).
+  - Handle network/CORS failures gracefully with a clear error message.
+
+---
+
+## 6. Acceptance Criteria
+- [ ] Both `image1` and `image2` accept `.jpg`, `.jpeg`, `.png`, `.webp` via click or drag-and-drop and show instant previews.
+- [ ] Generate button stays disabled until both images are uploaded.
+- [ ] Submitting sends `POST` `multipart/form-data` with exact field keys `image1` and `image2` to `http://localhost:5678/webhook/7d95519c-f46f-44af-aa3d-c8f95e215a8a`.
+- [ ] Loading state prevents duplicate submissions and indicates active processing.
+- [ ] Returned binary image renders in the output card and can be downloaded locally.
+- [ ] UI faithfully follows the `#FFFFFF` / `#000000` / `#00AEEF` typography, spacing, and card layout defined above.
+```

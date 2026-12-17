@@ -1,0 +1,96 @@
+
+PRD with a complete visual design system and layout specification, paired with all your functional and n8n webhook requirements.
+
+Product Requirements Document (PRD): Virtual Try-On & AI Image Generator
+1. Product Overview
+1.1 Purpose
+Build a fashion-focused AI image synthesis web application inspired by the minimalist, high-contrast editorial e-commerce style of the attached screenshot. Users upload two images—image1 (e.g., a person/model) and image2 (e.g., an item of clothing)—which are sent to an n8n workflow to generate and return a single composite image (e.g., the person wearing the clothing).
+1.2 Core User Flow
+User uploads image1 (Person/Subject) and image2 (Garment/Cloth).
+User clicks the primary Generate action button.
+The app sends both binary files via a POST request to the n8n webhook.
+While n8n processes the images, the output area displays a loading state.
+n8n returns the generated image as a binary file, which is immediately rendered in the output card.
+2. Visual Design & UI/UX Specification (Matched to Attached Screenshot)
+2.1 Color Palette
+Role	Color / Hex	Usage
+Primary Background	#FFFFFF (Pure White)	Main page background, header, and image card backgrounds
+Subtle Surface	#FAFAFA / #F5F5F5	Empty dropzone backgrounds and subtle hover states
+Primary Ink & CTA	#000000 (Jet Black)	Primary buttons, icons, headings, active borders, circular icon badges
+Secondary / Muted Ink	#666666 / #757575	Helper text, file format hints, placeholder copy
+Hairline Dividers	#E5E5E5 / #CCCCCC	Header divider lines, pill-shaped container borders, card outlines
+Brand Accent (Hero)	#00AEEF (Bright Cyan-Blue)	Optional top editorial banner / active progress accent with #FFFFFF text
+Highlight Badge	#F5C518 (Warm Gold)	Small status badge / notification accent (matching the top-right badge)
+2.2 Typography
+Wordmark / App Title: "MY LOOK" is the title. Wide letter-spaced, light-weight uppercase geometric sans-serif (e.g., letter-spacing: 0.28em, matching the Z A L O R A header wordmark).
+Editorial Display Headlines: High-contrast bold Serif (e.g., Playfair Display, Bodoni, or Georgia Bold) matching the "Shop Next-Level" banner headline—used for the main studio title or hero banner.
+Navigation, Labels & Buttons: Clean geometric sans-serif (e.g., Inter, Helvetica Neue, or Plus Jakarta Sans). Section tabs and card headers use bold uppercase (12px–13px, letter-spacing: 0.06em).
+2.3 Layout & Component Styling
+Top Utility Strip (Full Width):
+Clean white bar (~32px height) with small icons and crisp 12px text (e.g., left side: "AI Fashion Try-On | Supports JPG, PNG, WEBP"; right side: gold badge icon + "Powered by n8n Studio").
+Main Header Bar:
+Left: Minimalist wide-tracked uppercase brand wordmark.
+Center (Optional / Status Bar): Pill-shaped container (border-radius: 9999px, 1px solid #CCCCCC, matching the search bar) that can serve as a quick status/preset display or prompt bar, featuring a solid #000000 circular action icon button on its right edge.
+Right: Thin-stroke (1.5px) black outline icons (e.g., Reset / History / Help) styled identically to the Login, Wishlist, and Bag icons.
+Sub-Navigation / Mode Strip: Bold uppercase sans-serif tabs (e.g., TRY-ON STUDIO, HISTORY, HOW IT WORKS) separated by a full-width 1px solid #EAEAEA hairline divider.
+Editorial Hero Strip (Compact):
+Centered container (max-width: 1240px with generous white left/right page margins matching the screenshot's hero alignment).
+Bright #00AEEF banner strip (or crisp white/black editorial header) featuring the bold white Serif headline (e.g., "Create Next-Level Looks") and concise subtitle.
+3-Column Studio Workspace (Centered max-width: 1240px):
+Column 1 — image1 Upload Card (Person / Model):
+Fashion e-commerce portrait card (3:4 aspect ratio, 1px solid #E5E5E5 border, sharp 2px–4px corners).
+Thin-stroke upload icon, bold uppercase label (IMAGE 1 — PERSON), drag-and-drop + click-to-browse, instant full-bleed preview (object-fit: cover), and a top-right circular #000000 × button to clear/replace.
+Column 2 — image2 Upload Card (Garment / Cloth):
+Identical 3:4 portrait card styling, bold uppercase label (IMAGE 2 — CLOTHING), drag-and-drop + click-to-browse, preview, and clear/replace button.
+Column 3 — Generated Output Card (Result):
+Prominent 3:4 showcase card matching the input cards.
+Empty State: Minimalist frame with muted placeholder text ("Your generated look will appear here").
+Loading State: Clean #000000 or #00AEEF spinner/progress bar with status text ("Generating your look...").
+Output State: Displays the returned binary image cleanly (object-fit: contain or cover), paired with a sleek pill-shaped or sharp black Download Image button underneath.
+Primary Action Area:
+Prominent solid #000000 CTA button (GENERATE LOOK) in uppercase bold white sans-serif (border-radius: 9999px pill or sharp 2px fashion rectangle, matching the black button accents in the header).
+Hover state: subtle opacity/dark-gray shift (#222222); Disabled state: #D4D4D4 background with #888888 text until both images are uploaded.
+3. Functional Requirements
+3.1 Image Input Fields (image1 & image2)
+Two mandatory upload fields:
+Field key 1: image1
+Field key 2: image2
+Supported Formats: Accept binary image files including .jpg, .jpeg, .png, .webp (accept="image/jpeg,image/png,image/webp,image/*").
+Behavior:
+Validate file type on selection; display an inline error toast/message if a non-image file is dropped.
+Render an immediate local thumbnail preview before submission.
+Allow clearing or replacing either image independently.
+3.2 Form Submission & Validation
+Both image1 and image2 must be present before the Generate request can be sent.
+While the request is in flight:
+Disable the Generate button and file-clear actions to prevent duplicate requests.
+Show a clear loading indicator in the Output Card.
+3.3 Output Field & Actions
+Receives a single binary image returned from n8n and displays it in the dedicated output field.
+Provide a Download button to save the generated binary image locally (e.g., generated-look.png).
+Provide a Clear / Start Over option to reset the workspace.
+3.4 Error Handling
+Display a clean, high-contrast error banner/state inside or below the Output Card if:
+One or both images are missing on submission.
+The webhook is unreachable (e.g., n8n is not running locally).
+n8n returns a non-2xx HTTP status or non-image response.
+The request times out.
+4. Technical & n8n Webhook Integration
+4.1 API Endpoint
+URL: http://localhost:5678/webhook/7d95519c-f46f-44af-aa3d-c8f95e215a8a
+Method: POST
+Request Format: multipart/form-data (constructed via FormData in the browser; do not manually set the Content-Type header so the browser appends the correct multipart boundary).
+4.2 Request Body Fields
+Key	Type	Required	Example Content
+image1	Binary File (File / Blob)	Yes	Person photo (person.jpg, image/jpeg)
+image2	Binary File (File / Blob)	Yes	Clothing photo (shirt.png, image/png)
+4.3 Response Specification
+Expected Format: Direct binary image file in the HTTP response body (with Content-Type such as image/png, image/jpeg, or image/webp).
+Frontend Handling:
+Read the response using const blob = await response.blob().
+Verify response.ok and confirm blob.type.startsWith("image/").
+Generate a temporary display URL via URL.createObjectURL(blob) and render it in the Output Card <img>.
+Revoke previous object URLs (URL.revokeObjectURL) when a new image is generated or the component unmounts.
+4.4 Local Development & CORS Notes
+CORS: Since the web app will likely run on a different local port (e.g., http://localhost:3000 or http://localhost:5173) than n8n (http://localhost:5678), configure n8n's Webhook node (under Options → Allowed Origins (CORS)) or n8n environment variables to allow requests from the frontend origin.
+Timeout: Image generation workflows can take 15–60+ seconds. Ensure the frontend fetch call does not abort prematurely and that the n8n Webhook node is set to respond "Using 'Respond to Webhook' Node" (or "When Last Node Finishes") with the final binary image property.

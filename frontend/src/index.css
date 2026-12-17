@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --color-brand-cyan: #00AEEF;
+  --color-brand-gold: #F5C518;
+  --color-ink: #000000;
+  --color-muted: #666666;
+  --color-border: #E5E5E5;
+  --color-border-dark: #CCCCCC;
+  --color-surface: #FAFAFA;
+}
+
+body {
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
